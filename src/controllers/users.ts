@@ -1,11 +1,17 @@
 import { Request, Response } from 'express';
 import User from '../models/user';
-import { BAD_REQUEST, NOT_FOUND, SERVER_ERROR } from '../helpers/errorConst';
+import {
+  BAD_REQUEST,
+  NOT_FOUND,
+  SERVER_ERROR,
+  SERVER_ERROR_MESSAGE,
+} from '../helpers/errorConst';
+import { RequestWithUser } from '../types/request';
 
 export const getUsers = (req: Request, res: Response) => {
   User.find({})
     .then((users) => res.send(users))
-    .catch(() => res.status(SERVER_ERROR).send({ message: 'Ошибка при получении пользователей' }));
+    .catch(() => res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE }));
 };
 
 export const getUserById = (req: Request, res: Response) => {
@@ -22,7 +28,7 @@ export const getUserById = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Некорректный id пользователя' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при получении пользователя' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
@@ -36,7 +42,7 @@ export const createUser = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Переданы некорректные данные' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при создании пользователя' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
@@ -44,7 +50,7 @@ export const updateUser = (req: Request, res: Response) => {
   const { name, about } = req.body;
 
   User.findByIdAndUpdate(
-    (req as any).user._id,
+    (req as RequestWithUser).user._id,
     { name, about },
     { new: true, runValidators: true },
   )
@@ -60,7 +66,7 @@ export const updateUser = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Переданы некорректные данные' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при обновлении пользователя' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
@@ -68,7 +74,7 @@ export const updateAvatar = (req: Request, res: Response) => {
   const { avatar } = req.body;
 
   User.findByIdAndUpdate(
-    (req as any).user._id,
+    (req as RequestWithUser).user._id,
     { avatar },
     { new: true, runValidators: true },
   )
@@ -84,6 +90,6 @@ export const updateAvatar = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Переданы некорректные данные' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при обновлении аватара пользователя' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };

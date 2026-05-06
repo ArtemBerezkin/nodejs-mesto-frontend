@@ -1,5 +1,7 @@
-import { createUser, getUserById, getUsers, updateAvatar, updateUser } from '../controllers/users';
 import { Router } from 'express';
+import {
+  createUser, getUserById, getUsers, updateAvatar, updateUser,
+} from '../controllers/users';
 
 const router = Router();
 

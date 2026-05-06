@@ -1,11 +1,17 @@
 import { Request, Response } from 'express';
 import Card from '../models/card';
-import { BAD_REQUEST, NOT_FOUND, SERVER_ERROR } from '../helpers/errorConst';
+import {
+  BAD_REQUEST,
+  NOT_FOUND,
+  SERVER_ERROR,
+  SERVER_ERROR_MESSAGE,
+} from '../helpers/errorConst';
+import { RequestWithUser } from '../types/request';
 
 export const getCards = (req: Request, res: Response) => {
   Card.find({})
     .then((cards) => res.send(cards))
-    .catch(() => res.status(SERVER_ERROR).send({ message: 'Ошибка при получении карточек' }));
+    .catch(() => res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE }));
 };
 
 export const createCard = (req: Request, res: Response) => {
@@ -22,7 +28,7 @@ export const createCard = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Переданы некорректные данные' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при создании карточки' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
@@ -40,14 +46,14 @@ export const deleteCard = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Некорректный id карточки' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при удалении карточки' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
 export const likeCard = (req: Request, res: Response) => {
   Card.findByIdAndUpdate(
     req.params.cardId,
-    { $addToSet: { likes: (req as any).user._id } },
+    { $addToSet: { likes: (req as RequestWithUser).user._id } },
     { new: true },
   )
     .then((card) => {
@@ -62,14 +68,14 @@ export const likeCard = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Некорректный id карточки' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при лайке карточки' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };
 
 export const dislikeCard = (req: Request, res: Response) => {
   Card.findByIdAndUpdate(
     req.params.cardId,
-    { $pull: { likes: (req as any).user._id } },
+    { $pull: { likes: (req as RequestWithUser).user._id } },
     { new: true },
   )
     .then((card) => {
@@ -84,6 +90,6 @@ export const dislikeCard = (req: Request, res: Response) => {
         return res.status(BAD_REQUEST).send({ message: 'Некорректный id карточки' });
       }
 
-      return res.status(SERVER_ERROR).send({ message: 'Ошибка при дизлайке карточки' });
+      return res.status(SERVER_ERROR).send({ message: SERVER_ERROR_MESSAGE });
     });
 };

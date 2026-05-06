@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import Card from '../models/card';
-import { BAD_REQUEST, NOT_FOUND, SERVER_ERROR } from '../helpers/errorConst';
+import { BAD_REQUEST, NOT_FOUND, SERVER_ERROR, FORBIDDEN } from '../helpers/errorConst';
 
 export const getCards = (req: Request, res: Response) => {
   Card.find({})
@@ -27,13 +27,18 @@ export const createCard = (req: Request, res: Response) => {
 };
 
 export const deleteCard = (req: Request, res: Response) => {
-  Card.findByIdAndDelete(req.params.cardId)
+  Card.findById(req.params.cardId)
     .then((card) => {
       if (!card) {
         return res.status(NOT_FOUND).send({ message: 'Карточка не найдена' });
       }
 
-      return res.send(card);
+      if (card.owner.toString() !== (req as any).user._id) {
+        return res.status(FORBIDDEN).send({ message: 'Нельзя удалить чужую карточку' });
+      }
+
+      return Card.findByIdAndDelete(req.params.cardId)
+        .then((deletedCard) => res.send(deletedCard));
     })
     .catch((err) => {
       if (err.name === 'CastError') {

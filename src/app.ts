@@ -1,30 +1,34 @@
+/* eslint-disable no-console */
 import express from 'express';
 import mongoose from 'mongoose';
 import usersRouter from './routes/users';
 import cardsRouter from './routes/cards';
-import { NOT_FOUND } from './helpers/errorConst';
-import { RequestWithUser } from './types/request';
+import { createUser, login } from './controllers/users';
+import { auth } from './middlewares/auth';
+import { requestLogger, errorLogger } from './middlewares/logger';
+import NotFoundError from './errors/not-found-error';
+import errorHandler from './middlewares/error-handler';
 
 const app = express();
 const { PORT = 3000 } = process.env;
 
 app.use(express.json());
 
-app.use((req, res, next) => {
-  (req as RequestWithUser).user = {
-    _id: '69f73fa1d6a3b6332075a2c7',
-  };
+app.use(requestLogger);
+app.post('/signin', login);
+app.post('/signup', createUser);
 
-  next();
-});
-
+app.use(auth);
 app.use('/users', usersRouter);
 app.use('/cards', cardsRouter);
-app.use((req, res) => {
-  res.status(NOT_FOUND).send({
-    message: 'Запрашиваемый ресурс не найден',
-  });
+
+app.use((req, res, next) => {
+  next(new NotFoundError('Запрашиваемый ресурс не найден'));
 });
+
+app.use(errorLogger);
+app.use(errorHandler);
+
 async function start() {
   try {
     await mongoose.connect('mongodb://localhost:27017/mestodb');

@@ -15,4 +15,6 @@ node_modules
 .vscode
 
 # Typescript build
+
+error.log
 dist

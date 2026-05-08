@@ -1,4 +1,5 @@
 import mongoose, { Schema, Types } from 'mongoose';
+import validator from 'validator';
 
 interface ICard {
   name: string;
@@ -18,6 +19,10 @@ const cardSchema = new Schema<ICard>({
   link: {
     type: String,
     required: true,
+    validate: {
+      validator: (v: string) => validator.isURL(v),
+      message: 'Некорректный URL изображения',
+    },
   },
   owner: {
     type: Schema.Types.ObjectId,

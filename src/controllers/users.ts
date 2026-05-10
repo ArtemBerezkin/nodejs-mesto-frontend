@@ -7,8 +7,15 @@ import BadRequestError from '../errors/bad-request-error';
 import NotFoundError from '../errors/not-found-error';
 import UnauthorizedError from '../errors/unauthorized-error';
 import ConflictError from '../errors/conflict-error';
-
-const JWT_SECRET = 'some-secret-key';
+import {
+  CREATED,
+  MESSAGE_BAD_REQUEST,
+  MESSAGE_CONFLICT_EMAIL,
+  MESSAGE_INVALID_USER_ID,
+  MESSAGE_UNAUTHORIZED,
+  MESSAGE_USER_NOT_FOUND,
+} from '../helpers/codesAndMessagesConst';
+import { JWT_SECRET } from '../config';
 
 export const getUsers = (req: Request, res: Response, next: NextFunction) => {
   User.find({})
@@ -20,14 +27,14 @@ export const getUserById = (req: Request, res: Response, next: NextFunction) => 
   User.findById(req.params.userId)
     .then((user) => {
       if (!user) {
-        return next(new NotFoundError('Пользователь не найден'));
+        return next(new NotFoundError(MESSAGE_USER_NOT_FOUND));
       }
 
       return res.send(user);
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        return next(new BadRequestError('Некорректный id пользователя'));
+        return next(new BadRequestError(MESSAGE_INVALID_USER_ID));
       }
 
       return next(err);
@@ -51,7 +58,7 @@ export const createUser = (req: Request, res: Response, next: NextFunction) => {
       email,
       password: hash,
     }))
-    .then((user) => res.status(201).send({
+    .then((user) => res.status(CREATED).send({
       _id: user._id,
       name: user.name,
       about: user.about,
@@ -60,11 +67,11 @@ export const createUser = (req: Request, res: Response, next: NextFunction) => {
     }))
     .catch((err) => {
       if (err.code === 11000) {
-        return next(new ConflictError('Пользователь с таким email уже существует'));
+        return next(new ConflictError(MESSAGE_CONFLICT_EMAIL));
       }
 
       if (err.name === 'ValidationError') {
-        return next(new BadRequestError('Переданы некорректные данные'));
+        return next(new BadRequestError(MESSAGE_BAD_REQUEST));
       }
 
       return next(err);
@@ -81,14 +88,14 @@ export const updateUser = (req: Request, res: Response, next: NextFunction) => {
   )
     .then((user) => {
       if (!user) {
-        return next(new NotFoundError('Пользователь не найден'));
+        return next(new NotFoundError(MESSAGE_USER_NOT_FOUND));
       }
 
       return res.send(user);
     })
     .catch((err) => {
       if (err.name === 'ValidationError' || err.name === 'CastError') {
-        return next(new BadRequestError('Переданы некорректные данные'));
+        return next(new BadRequestError(MESSAGE_BAD_REQUEST));
       }
 
       return next(err);
@@ -105,14 +112,14 @@ export const updateAvatar = (req: Request, res: Response, next: NextFunction) =>
   )
     .then((user) => {
       if (!user) {
-        return next(new NotFoundError('Пользователь не найден'));
+        return next(new NotFoundError(MESSAGE_USER_NOT_FOUND));
       }
 
       return res.send(user);
     })
     .catch((err) => {
       if (err.name === 'ValidationError' || err.name === 'CastError') {
-        return next(new BadRequestError('Переданы некорректные данные'));
+        return next(new BadRequestError(MESSAGE_BAD_REQUEST));
       }
 
       return next(err);
@@ -125,13 +132,13 @@ export const login = (req: Request, res: Response, next: NextFunction) => {
   User.findOne({ email }).select('+password')
     .then((user) => {
       if (!user) {
-        return next(new UnauthorizedError('Неправильные почта или пароль'));
+        return next(new UnauthorizedError(MESSAGE_UNAUTHORIZED));
       }
 
       return bcrypt.compare(password, user.password)
         .then((matched) => {
           if (!matched) {
-            return next(new UnauthorizedError('Неправильные почта или пароль'));
+            return next(new UnauthorizedError(MESSAGE_UNAUTHORIZED));
           }
 
           const token = jwt.sign(
@@ -150,14 +157,14 @@ export const getCurrentUser = (req: Request, res: Response, next: NextFunction) 
   User.findById((req as RequestWithUser).user._id)
     .then((user) => {
       if (!user) {
-        return next(new NotFoundError('Пользователь не найден'));
+        return next(new NotFoundError(MESSAGE_USER_NOT_FOUND));
       }
 
       return res.send(user);
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        return next(new BadRequestError('Некорректный id пользователя'));
+        return next(new BadRequestError(MESSAGE_INVALID_USER_ID));
       }
 
       return next(err);

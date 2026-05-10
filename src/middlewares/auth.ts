@@ -1,8 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { RequestWithUser } from '../types/request';
-
-const JWT_SECRET = 'some-secret-key';
+import { JWT_SECRET } from '../config';
 
 export const auth = (req: Request, res: Response, next: NextFunction) => {
   const { authorization } = req.headers;

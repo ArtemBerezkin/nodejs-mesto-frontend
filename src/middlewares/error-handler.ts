@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import { Request, Response, NextFunction } from 'express';
-import { SERVER_ERROR, SERVER_ERROR_MESSAGE } from '../helpers/errorConst';
+import { SERVER_ERROR, SERVER_ERROR_MESSAGE } from '../helpers/codesAndMessagesConst';
 
 interface ErrorWithStatus extends Error {
   statusCode?: number;

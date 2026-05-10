@@ -5,6 +5,14 @@ import BadRequestError from '../errors/bad-request-error';
 import NotFoundError from '../errors/not-found-error';
 import ForbiddenError from '../errors/forbidden-error';
 
+import {
+  CREATED,
+  MESSAGE_BAD_REQUEST,
+  MESSAGE_CARD_NOT_FOUND,
+  MESSAGE_FORBIDDEN_DELETE_CARD,
+  MESSAGE_INVALID_CARD_ID,
+} from '../helpers/codesAndMessagesConst';
+
 export const getCards = (req: Request, res: Response, next: NextFunction) => {
   Card.find({})
     .then((cards) => res.send(cards))
@@ -19,13 +27,14 @@ export const createCard = (req: Request, res: Response, next: NextFunction) => {
     link,
     owner: (req as RequestWithUser).user._id,
   })
-    .then((card) => res.status(201).send(card))
+    .then((card) => res.status(CREATED).send(card))
     .catch((err) => {
       if (err.name === 'ValidationError') {
-        return next(new BadRequestError('Переданы некорректные данные'));
+        next(new BadRequestError(MESSAGE_BAD_REQUEST));
+        return;
       }
 
-      return next(err);
+      next(err);
     });
 };
 
@@ -33,12 +42,12 @@ export const deleteCard = (req: Request, res: Response, next: NextFunction) => {
   Card.findById(req.params.cardId)
     .then((card) => {
       if (!card) {
-        next(new NotFoundError('Карточка не найдена'));
+        next(new NotFoundError(MESSAGE_CARD_NOT_FOUND));
         return;
       }
 
       if (card.owner.toString() !== (req as RequestWithUser).user._id) {
-        next(new ForbiddenError('Нельзя удалить чужую карточку'));
+        next(new ForbiddenError(MESSAGE_FORBIDDEN_DELETE_CARD));
         return;
       }
 
@@ -48,7 +57,7 @@ export const deleteCard = (req: Request, res: Response, next: NextFunction) => {
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        next(new BadRequestError('Некорректный id карточки'));
+        next(new BadRequestError(MESSAGE_INVALID_CARD_ID));
         return;
       }
 
@@ -64,17 +73,19 @@ export const likeCard = (req: Request, res: Response, next: NextFunction) => {
   )
     .then((card) => {
       if (!card) {
-        return next(new NotFoundError('Карточка не найдена'));
+        next(new NotFoundError(MESSAGE_CARD_NOT_FOUND));
+        return;
       }
 
-      return res.send(card);
+      res.send(card);
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        return next(new BadRequestError('Некорректный id карточки'));
+        next(new BadRequestError(MESSAGE_INVALID_CARD_ID));
+        return;
       }
 
-      return next(err);
+      next(err);
     });
 };
 
@@ -86,16 +97,18 @@ export const dislikeCard = (req: Request, res: Response, next: NextFunction) => 
   )
     .then((card) => {
       if (!card) {
-        return next(new NotFoundError('Карточка не найдена'));
+        next(new NotFoundError(MESSAGE_CARD_NOT_FOUND));
+        return;
       }
 
-      return res.send(card);
+      res.send(card);
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        return next(new BadRequestError('Некорректный id карточки'));
+        next(new BadRequestError(MESSAGE_INVALID_CARD_ID));
+        return;
       }
 
-      return next(err);
+      next(err);
     });
 };
